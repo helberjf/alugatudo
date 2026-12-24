@@ -240,3 +240,11 @@ test("busca em páginas, do último postado para o mais antigo", async ({ page }
   await page.getByRole("button", { name: "Mostrar mais anúncios" }).click();
   await expect(lista).toHaveText(titulos.slice(0, Math.min(titulos.length, primeira.length * 2)));
 });
+
+test("categoria que não existe no endereço não esconde os anúncios", async ({ page }) => {
+  const total = async (q: string) => (await (await page.request.get(`/api/listings${q}`)).json()).total as number;
+  expect(await total("?categoria=festas-e-eventos")).toBeGreaterThan(0);
+  await page.goto("/buscar?categoria=festas-e-eventos");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Tudo para alugar");
+  await expect(page.getByRole("article").first()).toBeVisible();
+});

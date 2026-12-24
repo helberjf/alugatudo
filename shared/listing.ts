@@ -77,7 +77,8 @@ const opt = <T extends z.ZodType>(s: T) => z.preprocess(blank, s.optional());
 /** Filtros da busca: são exatamente os parâmetros da URL de /buscar. Valor inválido é ignorado. */
 export const searchParams = z.object({
   q: opt(z.string().trim().max(100)).catch(undefined),
-  categoria: opt(z.string()).catch(undefined),
+  // Link antigo ou digitado errado mostra tudo, em vez de uma lista vazia sem explicação.
+  categoria: opt(z.string().refine(v => Boolean(categoryById(v)))).catch(undefined),
   sub: opt(z.string()).catch(undefined),
   uf: opt(z.string().length(2)).catch(undefined),
   regiao: opt(z.string().max(8)).catch(undefined),
